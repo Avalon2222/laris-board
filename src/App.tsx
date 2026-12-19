@@ -27,7 +27,7 @@ function initialState() {
   const rangeParam = params.get("range") as RangeId | null;
   const ids = (params.get("channel") ?? "").split(",").filter((id) => CHANNELS.some((channel) => channel.id === id)) as ChannelId[];
   return {
-    lang: (langParam === "en" || langParam === "id" ? langParam : "id") as Lang,
+    lang: (langParam === "en" || langParam === "id" ? langParam : window.navigator.languages.some((code) => code.toLowerCase().startsWith("id")) ? "id" : "en") as Lang,
     theme: (themeParam === "dark" || themeParam === "light" ? themeParam : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") as Theme,
     range: rangeParam && RANGES.includes(rangeParam) ? rangeParam : ("30d" as RangeId),
     channels: ids.length > 0 ? ids : CHANNELS.map((channel) => channel.id),
@@ -121,12 +121,12 @@ export function App() {
 
   useEffect(() => {
     const params = new URLSearchParams();
-    if (lang !== "id") params.set("lang", lang);
+    if (lang !== initial.lang || new URLSearchParams(window.location.search).has("lang")) params.set("lang", lang);
     if (range !== "30d") params.set("range", range);
     if (channels.length < CHANNELS.length) params.set("channel", channels.join(","));
     const query = params.toString();
     window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
-  }, [lang, range, channels]);
+  }, [lang, range, channels, initial.lang]);
 
   useEffect(() => {
     if (!toast) return;
