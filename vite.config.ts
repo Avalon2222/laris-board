@@ -3,6 +3,6 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  build: { target: "es2022" },
+  build: { target: "es2022", assetsInlineLimit: 0 },
   test: { include: ["tests/**/*.test.ts"] },
 });
