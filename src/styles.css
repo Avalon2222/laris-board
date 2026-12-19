@@ -644,6 +644,10 @@ h1 {
   outline-offset: 4px;
 }
 
+.chart svg[data-pointer] {
+  outline: none;
+}
+
 .grid-line {
   stroke: var(--line);
   stroke-width: 1;
@@ -737,6 +741,7 @@ h1 {
   top: 8px;
   z-index: 2;
   min-width: 170px;
+  max-width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
   background: var(--surface);
@@ -1082,6 +1087,7 @@ table.data {
 
 .heat-grid {
   flex: 1;
+  touch-action: pan-y;
   display: grid;
   grid-template-rows: auto repeat(7, minmax(24px, 1fr));
   gap: 3px;
@@ -1437,12 +1443,146 @@ table.data {
     border-radius: 3px;
   }
 
+  .tooltip {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .tooltip-row {
+    align-items: baseline;
+    white-space: normal;
+    line-height: 1.45;
+    padding: 1px 0;
+  }
+
+  .tooltip-row b {
+    white-space: nowrap;
+  }
+
+  .tooltip-row .key {
+    align-self: center;
+  }
+
   .search {
-    flex: 1;
+    flex: 1 1 100%;
   }
 
   .search input {
+    flex: 1;
+    min-width: 0;
     width: 100%;
+  }
+
+  .select {
+    flex: 1;
+  }
+
+  .select select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Pesanan: tiap baris tabel menjadi kartu ringkas, tanpa geser ke samping. */
+  .orders .table-scroll {
+    overflow-x: visible;
+  }
+
+  .orders-table {
+    min-width: 0;
+  }
+
+  .orders-table,
+  .orders-table tbody {
+    display: block;
+  }
+
+  .orders-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .orders-table tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .orders-table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .orders-table td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .orders-table .c-customer {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+
+  .orders-table .c-amount {
+    grid-area: 1 / 4;
+  }
+
+  .orders-table .c-items {
+    grid-area: 2 / 1 / 3 / 4;
+  }
+
+  .orders-table .c-status {
+    grid-area: 2 / 4;
+    justify-self: end;
+  }
+
+  .orders-table .c-channel {
+    grid-area: 3 / 1;
+  }
+
+  .orders-table .c-time {
+    grid-area: 3 / 2;
+  }
+
+  .orders-table .c-channel,
+  .orders-table .c-time,
+  .orders-table .c-id {
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+
+  .orders-table .c-id {
+    grid-area: 3 / 3 / 4 / 5;
+    text-align: right;
+    font-size: 11.5px;
+  }
+
+  .orders-table .cell-main,
+  .orders-table .cell-sub {
+    display: inline;
+  }
+
+  .orders-table .cell-sub::before {
+    content: " · ";
+  }
+
+  .orders-table .c-items .cell-main {
+    font-weight: 500;
+  }
+
+  .orders-table .c-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+  }
+
+  .orders-table .c-items .cell-sub::before {
+    content: none;
   }
 
   .card-actions {
@@ -1456,6 +1596,59 @@ table.data {
   .footer-inner {
     padding-top: 22px;
     padding-bottom: 26px;
+  }
+}
+
+/* Layar sentuh: target ketuk lebih besar, dan kolom isian 16px agar iOS tidak memperbesar halaman. */
+@media (pointer: coarse) {
+  .segmented button {
+    min-height: 34px;
+    min-width: 44px;
+  }
+
+  .button,
+  .icon-button,
+  .button.ghost {
+    height: 42px;
+  }
+
+  .button.primary {
+    height: 46px;
+  }
+
+  .icon-button {
+    width: 42px;
+  }
+
+  .chip {
+    height: 38px;
+    padding: 0 14px;
+  }
+
+  .search,
+  .select {
+    height: 44px;
+  }
+
+  .search input,
+  .select select {
+    font-size: 16px;
+  }
+
+  .select select {
+    height: 100%;
+  }
+
+  .link-button {
+    padding: 14px 0 6px;
+  }
+
+  .concept a {
+    padding: 6px 0;
+  }
+
+  .footer-links a:not(.button) {
+    padding: 10px 0;
   }
 }
 

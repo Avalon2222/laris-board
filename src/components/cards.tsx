@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { BRAND, CHANNELS, CITIES, PRODUCTS } from "../data/catalog";
 import { statusOf, type Order, type OrderStatus } from "../data/generate";
 import { aov, change, compress, margin, type RangeId, type StockItem, type Summary } from "../lib/analytics";
@@ -6,7 +6,7 @@ import { clockTime, fullDate, number, percent, rupiah, rupiahCompact, shortDate,
 import { text } from "../lib/i18n";
 import type { Insight } from "../lib/insights";
 import type { Clock } from "../lib/time";
-import { Sparkline } from "./charts";
+import { Sparkline, useDismissOutside } from "./charts";
 import { Card, Delta, Icon, Segmented, type IconName } from "./ui";
 
 export const channelColor = (index: number) => `var(--s${index + 1})`;
@@ -292,6 +292,12 @@ const ROW_ORDER = [1, 2, 3, 4, 5, 6, 0];
 export function HeatCard({ lang, summary, fallback }: { lang: Lang; summary: Summary; fallback: boolean }) {
   const t = text[lang];
   const [hover, setHover] = useState<{ dow: number; hour: number } | null>(null);
+  const gridRef = useDismissOutside<HTMLDivElement>(hover !== null, () => setHover(null));
+  /** Satu handler untuk mouse dan jari: sel dicari dari posisi pointer agar bisa digeser. */
+  const pick = (event: PointerEvent<HTMLDivElement>) => {
+    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLElement>("[data-hour]");
+    if (cell && event.currentTarget.contains(cell)) setHover({ dow: Number(cell.dataset.dow), hour: Number(cell.dataset.hour) });
+  };
   const average = (dow: number, hour: number) => (summary.heatDays[dow] > 0 ? summary.heat[dow][hour] / summary.heatDays[dow] : 0);
   let max = 0;
   let peak = { dow: 1, hour: 0 };
@@ -309,7 +315,17 @@ export function HeatCard({ lang, summary, fallback }: { lang: Lang; summary: Sum
 
   return (
     <Card title={t.heatTitle} sub={fallback ? `${t.heatSub} · ${t.heatFallback}` : t.heatSub} className="heat">
-      <div className="heat-grid" role="table" aria-label={t.heatTitle} onPointerLeave={() => setHover(null)}>
+      <div
+        className="heat-grid"
+        role="table"
+        aria-label={t.heatTitle}
+        ref={gridRef}
+        onPointerDown={pick}
+        onPointerMove={pick}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHover(null);
+        }}
+      >
         <div className="heat-row heat-hours" role="row" aria-hidden="true">
           <span />
           {Array.from({ length: 24 }, (_, hour) => (
@@ -331,7 +347,8 @@ export function HeatCard({ lang, summary, fallback }: { lang: Lang; summary: Sum
                   role="cell"
                   className={`heat-cell h${step}${active ? " active" : ""}`}
                   aria-label={t.heatCell(weekdayName(dow, lang), slot(hour), number(value, lang, 1))}
-                  onPointerEnter={() => setHover({ dow, hour })}
+                  data-dow={dow}
+                  data-hour={hour}
                 />
               );
             })}
@@ -471,44 +488,44 @@ export function OrdersCard({ lang, orders, clock }: { lang: Lang; orders: Order[
       }
     >
       <div className="table-scroll">
-        <table className="data orders-table">
-          <thead>
-            <tr>
-              <th>{t.orderId}</th>
-              <th>{t.time}</th>
-              <th>{t.channel}</th>
-              <th>{t.customer}</th>
-              <th>{t.items}</th>
-              <th className="num">{t.amount}</th>
-              <th>{t.statusCol}</th>
+        <table className="data orders-table" role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader">{t.orderId}</th>
+              <th role="columnheader">{t.time}</th>
+              <th role="columnheader">{t.channel}</th>
+              <th role="columnheader">{t.customer}</th>
+              <th role="columnheader">{t.items}</th>
+              <th className="num" role="columnheader">{t.amount}</th>
+              <th role="columnheader">{t.statusCol}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {rows.map((order) => {
               const state = statusOf(order, clock.day, clock.minute);
               const first = order.lines[0];
               return (
-                <tr key={order.id}>
-                  <td className="mono">{order.id}</td>
-                  <td className="nowrap">
+                <tr key={order.id} role="row">
+                  <td className="mono c-id" role="cell">{order.id}</td>
+                  <td className="nowrap c-time" role="cell">
                     {shortDate(order.day, lang)}, {clockTime(order.minute)}
                   </td>
-                  <td className="nowrap">
+                  <td className="nowrap c-channel" role="cell">
                     <i className="swatch" style={{ background: channelColor(order.channel) }} />
                     {CHANNELS[order.channel].name}
                   </td>
-                  <td>
+                  <td className="c-customer" role="cell">
                     <span className="cell-main">{order.customer}</span>
                     <span className="cell-sub">{CITIES[order.city].name}</span>
                   </td>
-                  <td>
+                  <td className="c-items" role="cell">
                     <span className="cell-main">
                       {PRODUCTS[first.product].name} × {first.qty}
                     </span>
                     {order.lines.length > 1 ? <span className="cell-sub">{t.moreItems(order.lines.length - 1)}</span> : null}
                   </td>
-                  <td className="num strong">{rupiah(order.revenue, lang)}</td>
-                  <td>
+                  <td className="num strong c-amount" role="cell">{rupiah(order.revenue, lang)}</td>
+                  <td className="c-status" role="cell">
                     <span className={`status ${state}`}>
                       <Icon name={STATUS_ICON[state]} size={13} />
                       {t.status[state]}

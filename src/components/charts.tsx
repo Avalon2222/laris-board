@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 import { niceScale } from "../lib/format";
 
 /** Lebar elemen yang selalu mengikuti ukuran kontainernya. */
@@ -66,24 +66,63 @@ function Grid({ frame, width, formatAxis }: { frame: Frame; width: number; forma
   );
 }
 
+/** Menutup sorotan saat pengguna mengetuk di luar elemen. Di layar sentuh tidak ada "kursor keluar". */
+export function useDismissOutside<T extends Element>(open: boolean, close: () => void): RefObject<T | null> {
+  const ref = useRef<T>(null);
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: Event) => {
+      if (!(event.target instanceof Node) || !ref.current?.contains(event.target)) closeRef.current();
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+  return ref;
+}
+
 function useHover(length: number, lastIndex: number) {
   const [active, setActive] = useState<number | null>(null);
+  const shown = active !== null && active < length ? active : null;
+  const ref = useDismissOutside<SVGSVGElement>(shown !== null, () => setActive(null));
+  /** Cincin fokus hanya untuk keyboard, bukan saat grafik diketuk. */
+  const [byPointer, setByPointer] = useState(false);
   const onKeyDown = (event: KeyboardEvent) => {
+    setByPointer(false);
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const from = active ?? lastIndex;
       setActive(Math.min(length - 1, Math.max(0, from + (event.key === "ArrowRight" ? 1 : -1))));
     } else if (event.key === "Escape") setActive(null);
   };
-  return { active: active !== null && active < length ? active : null, setActive, onKeyDown };
+  /** Jari yang diangkat juga memicu "leave"; tooltip hanya ditutup untuk mouse. */
+  const onLeave = (event: PointerEvent) => {
+    if (event.pointerType === "mouse") setActive(null);
+  };
+  const onBlur = () => {
+    setActive(null);
+    setByPointer(false);
+  };
+  const pointer = byPointer ? "" : undefined;
+  return { active: shown, setActive, onKeyDown, onLeave, onBlur, ref, pointer, markPointer: () => setByPointer(true) };
 }
 
 type TooltipRow = { key: string; name: string; value: string; color?: string; muted?: boolean };
 
 function Tooltip({ x, width, title, rows, footer }: { x: number; width: number; title: string; rows: TooltipRow[]; footer?: string }) {
-  const side = x > width / 2 ? { right: width - x + 14 } : { left: x + 14 };
+  const ref = useRef<HTMLDivElement>(null);
+  const [own, setOwn] = useState(0);
+  useLayoutEffect(() => {
+    if (ref.current) setOwn(ref.current.offsetWidth);
+  });
+  // Di samping garis bantu bila muat; di grafik sempit (ponsel) digeser agar tidak keluar layar.
+  const GAP = 14;
+  let left = x + GAP;
+  if (left + own > width) left = x - GAP - own;
+  if (left < 0) left = Math.max(0, Math.min(width - own, x - own / 2));
   return (
-    <div className="tooltip" style={side} role="status">
+    <div className="tooltip" style={{ left }} role="status" ref={ref}>
       <p className="tooltip-title">{title}</p>
       {rows.map((row) => (
         <p className="tooltip-row" key={row.key}>
@@ -147,10 +186,16 @@ export function TrendChart({
           role="img"
           aria-label={ariaLabel}
           tabIndex={0}
+          ref={hover.ref}
+          data-pointer={hover.pointer}
+          onPointerDown={(event) => {
+            hover.markPointer();
+            onMove(event);
+          }}
           onPointerMove={onMove}
-          onPointerLeave={() => hover.setActive(null)}
+          onPointerLeave={hover.onLeave}
           onKeyDown={hover.onKeyDown}
-          onBlur={() => hover.setActive(null)}
+          onBlur={hover.onBlur}
         >
           <Grid frame={frame} width={width} formatAxis={axis.formatAxis} />
           {tickIndexes(length, frame.plotWidth, 64).map((index) => (
@@ -226,10 +271,16 @@ export function StackedChart({
           role="img"
           aria-label={ariaLabel}
           tabIndex={0}
+          ref={hover.ref}
+          data-pointer={hover.pointer}
+          onPointerDown={(event) => {
+            hover.markPointer();
+            onMove(event);
+          }}
           onPointerMove={onMove}
-          onPointerLeave={() => hover.setActive(null)}
+          onPointerLeave={hover.onLeave}
           onKeyDown={hover.onKeyDown}
-          onBlur={() => hover.setActive(null)}
+          onBlur={hover.onBlur}
         >
           <Grid frame={frame} width={width} formatAxis={axis.formatAxis} />
           {tickIndexes(length, frame.plotWidth, 64).map((index) => (
