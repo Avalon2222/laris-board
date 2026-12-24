@@ -8,13 +8,13 @@ Dashboard penjualan untuk brand yang berjualan di banyak tempat sekaligus. Omzet
 
 ![Laris Board: ringkasan penjualan Tiga Lesung](docs/screenshots/01-ringkasan.png)
 
-> **Concept project.** Laris Board dibuat oleh [ADFA STONES](https://adfa-stones.vercel.app) sebagai contoh layanan data dashboard. Tiga Lesung, brand sambal dan camilan dari Solo yang tampil di sini, bukan brand sungguhan, dan seluruh pesanannya fiktif.
+> **Concept project.** Laris Board dibuat oleh [ADFA STONES](https://adfastones.com) sebagai contoh layanan data dashboard. Tiga Lesung, brand sambal dan camilan dari Solo yang tampil di sini, bukan brand sungguhan, dan seluruh pesanannya fiktif.
 
 ## 🇬🇧 In English
 
 Laris Board is a sales dashboard for a brand that sells in many places at once: Shopee, Tokopedia, TikTok Shop, WhatsApp and its own website. It answers the three questions a small business owner asks every day: how much did we sell, which products carry the business, and what is about to run out.
 
-It is a concept project by [ADFA STONES](https://adfa-stones.vercel.app). The brand, Tiga Lesung, is fictional and so is every order. The data is generated in the browser from today's date, so the dashboard always looks alive without a server or a database. Switch to English with the `EN` button, or open [the English view](https://laris-board.vercel.app/?lang=en) directly.
+It is a concept project by [ADFA STONES](https://adfastones.com). The brand, Tiga Lesung, is fictional and so is every order. The data is generated in the browser from today's date, so the dashboard always looks alive without a server or a database. Switch to English with the `EN` button, or open [the English view](https://laris-board.vercel.app/?lang=en) directly.
 
 ## Masalah yang dijawab
 
