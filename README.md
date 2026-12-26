@@ -95,4 +95,4 @@ tests/                 tes untuk data, analitik, format, dan teks
 
 ## Lisensi
 
-[MIT](LICENSE)
+Hak cipta dilindungi, bukan open source. Lihat [LICENSE](LICENSE).
